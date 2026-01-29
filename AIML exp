@@ -1,0 +1,265 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPNeBaLC1qQ2jMal48OUR8P",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/anu-ece/IOT--Phase2/blob/main/AIML%20exp\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 5,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "54VLvAvbNCC5",
+        "outputId": "b757ef36-9cdb-4845-e52d-2e9e6f3fb3d6"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Memory Limit: 40\n",
+            "Path: [(0, 0), (0, 1), (1, 1), (2, 1)]\n",
+            "--------------------\n",
+            "Memory Limit: 60\n",
+            "Path: [(0, 0), (0, 1), (1, 1), (2, 1)]\n",
+            "--------------------\n",
+            "Memory Limit: 100\n",
+            "Path: [(0, 0), (0, 1), (1, 1), (2, 1)]\n",
+            "--------------------\n"
+          ]
+        }
+      ],
+      "source": [
+        "import heapq\n",
+        "\n",
+        "def heuristic(a, b):\n",
+        "    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n",
+        "\n",
+        "def mba(start, goal, graph, memory_limit):\n",
+        "    frontier = [(0, start)] # (cost, node)\n",
+        "    g = {start: 0} # Cost from start to current node\n",
+        "    came_from = {start: None}\n",
+        "    memory_used = 0 # Placeholder for memory usage calculation\n",
+        "\n",
+        "    while frontier:\n",
+        "        current_cost, current_node = heapq.heappop(frontier)\n",
+        "\n",
+        "        if current_node == goal:\n",
+        "            path = []\n",
+        "            while current_node is not None:\n",
+        "                path.append(current_node)\n",
+        "                current_node = came_from[current_node]\n",
+        "            return path[::-1]\n",
+        "\n",
+        "        # Simulate memory usage for demonstration purposes\n",
+        "        # In a real memory-bounded search, this would be more complex\n",
+        "        # and consider actual memory consumed by data structures.\n",
+        "        memory_used = len(g) * 4 + len(frontier) * 8 # Example calculation\n",
+        "\n",
+        "        if memory_used >= memory_limit:\n",
+        "            print(f\"Memory limit ({memory_limit}) reached at node {current_node}\")\n",
+        "            return None # No path found due to memory limit\n",
+        "\n",
+        "        for neighbor in graph.get(current_node, []):\n",
+        "            # Assuming edge cost is 1, or use heuristic for edge cost if appropriate for the graph type\n",
+        "            new_cost = g[current_node] + 1 # Use 1 as edge cost for unweighted graph\n",
+        "            # If your graph has weighted edges, you'd calculate new_cost based on edge weight\n",
+        "\n",
+        "            if neighbor not in g or new_cost < g[neighbor]:\n",
+        "                g[neighbor] = new_cost\n",
+        "                priority = new_cost + heuristic(goal, neighbor)\n",
+        "                heapq.heappush(frontier, (priority, neighbor))\n",
+        "                came_from[neighbor] = current_node\n",
+        "\n",
+        "    return None # No path found\n",
+        "\n",
+        "# Example graph definition (nodes are (x, y) tuples)\n",
+        "graph = {\n",
+        "    (0, 0): [(1, 0), (0, 1)],\n",
+        "    (1, 0): [(2, 0)],\n",
+        "    (2, 0): [(1, 1), (3, 0)],\n",
+        "    (0, 1): [(1, 1)],\n",
+        "    (1, 1): [(2, 1)],\n",
+        "    (2, 1): [],\n",
+        "    (3, 0): [(3, 1)],\n",
+        "    (3, 1): []\n",
+        "}\n",
+        "\n",
+        "start = (0, 0)\n",
+        "goal = (2, 1)\n",
+        "\n",
+        "# Try different memory limits\n",
+        "memory_limits = [40, 60, 100]\n",
+        "for memory_limit in memory_limits:\n",
+        "    print(f\"Memory Limit: {memory_limit}\")\n",
+        "    path = mba(start, goal, graph, memory_limit)\n",
+        "    if path:\n",
+        "        print(\"Path:\", path)\n",
+        "    else:\n",
+        "        print(\"No path found\")\n",
+        "    print(\"-\" * 20)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "  import heapq\n",
+        "\n",
+        "def heuristic(a, b):\n",
+        "    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n",
+        "\n",
+        "def astar(start, goal, graph):\n",
+        "    frontier = [(0, start)]  # (cost, node)\n",
+        "    cost_so_far = {start: 0}\n",
+        "    came_from = {start: None}\n",
+        "\n",
+        "    while frontier:\n",
+        "        current_cost, current_node = heapq.heappop(frontier)\n",
+        "\n",
+        "        if current_node == goal:\n",
+        "            path = []\n",
+        "            while current_node is not None:\n",
+        "                path.append(current_node)\n",
+        "                current_node = came_from[current_node]\n",
+        "            return path[::-1]\n",
+        "\n",
+        "        for neighbor in graph.get(current_node, []):\n",
+        "            # Assuming edge cost is 1 for simplicity, or use heuristic for edge cost\n",
+        "            new_cost = cost_so_far[current_node] + 1 # Use 1 as edge cost for unweighted graph\n",
+        "            # If your graph has weighted edges, you'd calculate new_cost based on edge weight\n",
+        "\n",
+        "            if neighbor not in cost_so_far or new_cost < cost_so_far[neighbor]:\n",
+        "                cost_so_far[neighbor] = new_cost\n",
+        "                priority = new_cost + heuristic(goal, neighbor)\n",
+        "                heapq.heappush(frontier, (priority, neighbor))\n",
+        "                came_from[neighbor] = current_node\n",
+        "\n",
+        "    return None # No path found\n",
+        "\n",
+        "# Example usage: Define a graph as an adjacency list\n",
+        "# Nodes are (x, y) tuples\n",
+        "graph = {\n",
+        "    (0, 0): [(0, 1), (1, 0)],\n",
+        "    (0, 1): [(0, 0), (1, 1)],\n",
+        "    (1, 0): [(0, 0), (1, 1), (2, 0)],\n",
+        "    (1, 1): [(0, 1), (1, 0), (2, 1)],\n",
+        "    (2, 0): [(1, 0), (2, 1)],\n",
+        "    (2, 1): [(1, 1), (2, 0)]\n",
+        "}\n",
+        "\n",
+        "start = (0, 0)\n",
+        "goal = (2, 1)\n",
+        "\n",
+        "path = astar(start, goal, graph)\n",
+        "\n",
+        "if path:\n",
+        "    print(\"Path:\", path)\n",
+        "else:\n",
+        "    print(\"No path found\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "yUAKtQdTNx5D",
+        "outputId": "be139010-b9d4-4ec8-81a4-c6f723b778df"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Path: [(0, 0), (0, 1), (1, 1), (2, 1)]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# PROGRAM: Naive Bayes Algorithm\n",
+        "\n",
+        "# Import necessary libraries\n",
+        "from sklearn.datasets import load_iris\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.naive_bayes import GaussianNB, BernoulliNB, MultinomialNB\n",
+        "from sklearn.metrics import accuracy_score\n",
+        "\n",
+        "# Load the iris dataset as an example\n",
+        "iris = load_iris()\n",
+        "X = iris.data\n",
+        "y = iris.target\n",
+        "\n",
+        "# Split the dataset into training and testing sets\n",
+        "X_train, X_test, y_train, y_test = train_test_split(\n",
+        "    X, y, test_size=0.2, random_state=42\n",
+        ")\n",
+        "\n",
+        "# Gaussian Naive Bayes Classifier\n",
+        "gnb = GaussianNB()\n",
+        "gnb.fit(X_train, y_train)\n",
+        "gnb_pred = gnb.predict(X_test)\n",
+        "gnb_accuracy = accuracy_score(y_test, gnb_pred)\n",
+        "print(f\"Gaussian Naive Bayes Accuracy: {gnb_accuracy:.2f}\")\n",
+        "\n",
+        "# Bernoulli Naive Bayes Classifier\n",
+        "bnb = BernoulliNB()\n",
+        "bnb.fit(X_train, y_train)\n",
+        "bnb_pred = bnb.predict(X_test)\n",
+        "bnb_accuracy = accuracy_score(y_test, bnb_pred)\n",
+        "print(f\"Bernoulli Naive Bayes Accuracy: {bnb_accuracy:.2f}\")\n",
+        "\n",
+        "# Multinomial Naive Bayes Classifier\n",
+        "mnb = MultinomialNB()\n",
+        "mnb.fit(X_train, y_train)\n",
+        "mnb_pred = mnb.predict(X_test)\n",
+        "mnb_accuracy = accuracy_score(y_test, mnb_pred)\n",
+        "print(f\"Multinomial Naive Bayes Accuracy: {mnb_accuracy:.2f}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "nC7s-8YWPJVE",
+        "outputId": "b502a03b-86c5-493b-eb96-44a81a90ac6a"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Gaussian Naive Bayes Accuracy: 1.00\n",
+            "Bernoulli Naive Bayes Accuracy: 0.30\n",
+            "Multinomial Naive Bayes Accuracy: 0.90\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
